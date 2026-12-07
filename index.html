@@ -157,4 +157,35 @@ const data = [
  {id:"120000",price:"190,000 xats",digits:"6 Digits EPIC",registered:"BRAND NEW",reglink:"Available"},
  {id:"690000",price:"160,000 xats",digits:"6 Digits EPIC",registered:"Yes",reglink:"Available"},
  {id:"1000055",price:"70,000 xats",digits:"7 Digits EPIC",registered:"Yes",reglink:"Available"},
- {id:"60606",price:"270,000 xats",digits:"5 Digits 
+ {id:"60606",price:"270,000 xats",digits:"5 Digits EPIC",registered:"Yes",reglink:"In 14 days"},
+];
+let page=1, sortKey="id", ascending=true;
+const $ = id => document.getElementById(id);
+function filtered() {
+ const q=$("search").value.trim().toLowerCase();
+ return data.filter(r=>Object.values(r).some(v=>String(v).toLowerCase().includes(q)));
+}
+function render() {
+ const list=filtered(), size=Number($("pageSize").value), pages=Math.max(1,Math.ceil(list.length/size));
+ page=Math.min(page,pages);
+ const sorted=[...list].sort((a,b)=>String(a[sortKey]).localeCompare(String(b[sortKey]),undefined,{numeric:true})*(ascending?1:-1));
+ const start=(page-1)*size, shown=sorted.slice(start,start+size);
+ $("rows").innerHTML=shown.length?shown.map(r=>`<tr>
+  <td><a href="https://xat.com/${encodeURIComponent(r.id)}" target="_blank" rel="noopener">${r.id}</a></td>
+  <td>${r.price}</td><td>${r.digits}</td><td>${r.registered}</td>
+  <td><span class="status ${r.reglink === "Unavailable" ? "off" : ""}">${r.reglink}</span></td>
+ </tr>`).join(""):`<tr><td class="empty" colspan="5">No matching IDs found</td></tr>`;
+ $("summary").textContent=list.length?`Showing ${start+1} to ${Math.min(start+size,list.length)} of ${list.length} entries`:"Showing 0 to 0 of 0 entries";
+ const p=$("pagination"); p.innerHTML="";
+ const add=(label,target,disabled=false,active=false)=>{const b=document.createElement("button");b.textContent=label;b.disabled=disabled;if(active)b.className="active";b.onclick=()=>{page=target;render()};p.appendChild(b)};
+ add("«",1,page===1); add("‹",Math.max(1,page-1),page===1);
+ for(let n=1;n<=pages;n++) add(String(n),n,false,n===page);
+ add("›",Math.min(pages,page+1),page===pages); add("»",pages,page===pages);
+}
+$("search").addEventListener("input",()=>{page=1;render()});
+$("pageSize").addEventListener("change",()=>{page=1;render()});
+document.querySelectorAll("th").forEach(th=>th.addEventListener("click",()=>{const k=th.dataset.key;if(sortKey===k)ascending=!ascending;else{sortKey=k;ascending=true}render()}));
+render();
+</script>
+</body>
+</html>
